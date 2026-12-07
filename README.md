@@ -54,33 +54,31 @@ The app listens on `127.0.0.1:8080` by default. You can pass a port as an argume
 
 ### Testing
 
-The examples show curl's verbose output. The curl version and `Date` header will vary.
+The `>` lines show the request from curl's verbose trace. Each response shows the status, headers, and full body. The curl version and `Date` header will vary.
 
 #### Happy Path
 
 ##### Request
 
 ```shell
-curl --verbose --silent --show-error "http://127.0.0.1:8080/"
+curl --verbose --include --silent --show-error "http://127.0.0.1:8080/"
+```
+
+```text
+> GET / HTTP/1.1
+> Host: 127.0.0.1:8080
+> User-Agent: curl/8.5.0
+> Accept: */*
 ```
 
 ##### Response
 
 ```text
-*   Trying 127.0.0.1:8080...
-* Connected to 127.0.0.1 (127.0.0.1) port 8080
-> GET / HTTP/1.1
-> Host: 127.0.0.1:8080
-> User-Agent: curl/8.5.0
-> Accept: */*
->
-< HTTP/1.1 200 OK
-< Content-Length: 13
-< Content-Type: text/plain; charset=UTF-8
-< Date: Mon, 07 Dec 2026 21:12:00 GMT
-<
-{ [13 bytes data]
-* Connection #0 to host 127.0.0.1 left intact
+HTTP/1.1 200 OK
+Content-Length: 13
+Content-Type: text/plain; charset=UTF-8
+Date: Mon, 07 Dec 2026 21:12:00 GMT
+
 Hello, world!
 ```
 
@@ -89,26 +87,24 @@ Hello, world!
 ##### Request
 
 ```shell
-curl --verbose --silent --show-error "http://127.0.0.1:8080/test-input?input=123"
+curl --verbose --include --silent --show-error "http://127.0.0.1:8080/test-input?input=123"
+```
+
+```text
+> GET /test-input?input=123 HTTP/1.1
+> Host: 127.0.0.1:8080
+> User-Agent: curl/8.5.0
+> Accept: */*
 ```
 
 ##### Response
 
 ```text
-*   Trying 127.0.0.1:8080...
-* Connected to 127.0.0.1 (127.0.0.1) port 8080
-> GET /test-input?input=123 HTTP/1.1
-> Host: 127.0.0.1:8080
-> User-Agent: curl/8.5.0
-> Accept: */*
->
-< HTTP/1.1 200 OK
-< Content-Length: 14
-< Content-Type: application/json; charset=UTF-8
-< Date: Mon, 07 Dec 2026 21:12:00 GMT
-<
-{ [14 bytes data]
-* Connection #0 to host 127.0.0.1 left intact
+HTTP/1.1 200 OK
+Content-Length: 14
+Content-Type: application/json; charset=UTF-8
+Date: Mon, 07 Dec 2026 21:12:00 GMT
+
 {"input": 123}
 ```
 
@@ -117,26 +113,24 @@ curl --verbose --silent --show-error "http://127.0.0.1:8080/test-input?input=123
 ##### Request
 
 ```shell
-curl --verbose --silent --show-error "http://127.0.0.1:8080/test-input?input=abc"
+curl --verbose --include --silent --show-error "http://127.0.0.1:8080/test-input?input=abc"
+```
+
+```text
+> GET /test-input?input=abc HTTP/1.1
+> Host: 127.0.0.1:8080
+> User-Agent: curl/8.5.0
+> Accept: */*
 ```
 
 ##### Response
 
 ```text
-*   Trying 127.0.0.1:8080...
-* Connected to 127.0.0.1 (127.0.0.1) port 8080
-> GET /test-input?input=abc HTTP/1.1
-> Host: 127.0.0.1:8080
-> User-Agent: curl/8.5.0
-> Accept: */*
->
-< HTTP/1.1 400 Bad Request
-< Content-Length: 21
-< Content-Type: text/plain; charset=UTF-8
-< Date: Mon, 07 Dec 2026 21:12:00 GMT
-<
-{ [21 bytes data]
-* Connection #0 to host 127.0.0.1 left intact
+HTTP/1.1 400 Bad Request
+Content-Length: 21
+Content-Type: text/plain; charset=UTF-8
+Date: Mon, 07 Dec 2026 21:12:00 GMT
+
 HTTP 400: Bad Request
 ```
 
