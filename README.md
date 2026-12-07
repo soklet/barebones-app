@@ -7,11 +7,7 @@
 
 ## Soklet Barebones App
 
-Here we demonstrate building and running a single-file "barebones" [Soklet](https://www.soklet.com) application with nothing but the [soklet-4.0.0.jar](https://repo1.maven.org/maven2/com/soklet/soklet/4.0.0/soklet-4.0.0.jar) and the JDK.  There are no other libraries or frameworks, no Servlet container, no Maven build process - no special setup is required.
-
-While a real production system will have more moving parts, this demonstrates that you _can_ build server software without ceremony or dependencies.
-
-If you'd like an example of a production-ready system, see the [Toy Store App](https://www.soklet.com/docs/toystore-app).
+This single-file [Soklet](https://www.soklet.com) example uses the bundled [soklet-4.1.0.jar](soklet-4.1.0.jar) and JDK 21 or later.
 
 ### Source Code
 
@@ -29,54 +25,62 @@ public class App {
     return Response.withStatusCode(200)
         .headers(Map.of("Content-Type", List.of("application/json; charset=UTF-8")))
         // A real application would not construct JSON in this manner
-        .body(String.format("{\"input\": %d}", input))
+        .body("{\"input\": " + input + "}")
         .build();
   }
 
   public static void main(String[] args) throws Exception {
-    SokletConfig sokletConfig = SokletConfig.withHttpServer(
-        HttpServer.withPort(8080).host("127.0.0.1").build()
-    ).build();
-
-    Soklet soklet = Soklet.run(sokletConfig);
-    System.out.println("Soklet Barebones App started on port 8080");
+    int port = args.length == 0 ? 8080 : Integer.parseInt(args[0]);
+    HttpServer server = HttpServer.withPort(port).host("127.0.0.1").build();
+    Soklet soklet = Soklet.run(SokletConfig.withHttpServer(server).build());
+    System.out.println("Soklet Barebones App started on port " + server.getBoundAddress().orElseThrow().getPort());
     soklet.awaitShutdown();
   }
 }
 ```
 
-The app listens on `http://127.0.0.1:8080/`. Use Ctrl+C to stop it; Soklet shuts down automatically with the JVM. For scoped runs and embedded applications, see [Application Lifecycle](https://www.soklet.com/docs/application-lifecycle).
-
 ### Building and Running
 
-Requires JDK 21+ to be installed on your machine.  If you need one, Amazon provides [Corretto](https://aws.amazon.com/corretto/) - a free-to-use-commercially, production-ready distribution of [OpenJDK](https://openjdk.org/) that includes long-term support.
-
-#### Build
+From the root of this repository, compile and start the app:
 
 ```shell
-javac -parameters -processor com.soklet.SokletProcessor -cp soklet-4.0.0.jar -d build src/com/soklet/barebones/App.java
+javac -parameters -processor com.soklet.SokletProcessor -cp soklet-4.1.0.jar -d build src/com/soklet/barebones/App.java
+java -cp soklet-4.1.0.jar:build com.soklet.barebones.App
 ```
 
-#### Run (use Ctrl+C to stop)
+On Windows, use `java -cp "soklet-4.1.0.jar;build" com.soklet.barebones.App`.
 
-```shell
-java -cp soklet-4.0.0.jar:build com/soklet/barebones/App
-```
-
+The app listens on `127.0.0.1:8080` by default. You can pass a port as an argument. Press Ctrl+C to stop it.
 
 ### Testing
+
+The examples show curl's verbose output. The curl version and `Date` header will vary.
 
 #### Happy Path
 
 ##### Request
 
 ```shell
-curl  "http://localhost:8080/"
+curl --verbose --silent --show-error "http://127.0.0.1:8080/"
 ```
 
 ##### Response
 
 ```text
+*   Trying 127.0.0.1:8080...
+* Connected to 127.0.0.1 (127.0.0.1) port 8080
+> GET / HTTP/1.1
+> Host: 127.0.0.1:8080
+> User-Agent: curl/8.5.0
+> Accept: */*
+>
+< HTTP/1.1 200 OK
+< Content-Length: 13
+< Content-Type: text/plain; charset=UTF-8
+< Date: Mon, 07 Dec 2026 21:12:00 GMT
+<
+{ [13 bytes data]
+* Connection #0 to host 127.0.0.1 left intact
 Hello, world!
 ```
 
@@ -85,22 +89,26 @@ Hello, world!
 ##### Request
 
 ```shell
-curl --verbose "http://localhost:8080/test-input?input=123"
+curl --verbose --silent --show-error "http://127.0.0.1:8080/test-input?input=123"
 ```
 
 ##### Response
 
 ```text
 *   Trying 127.0.0.1:8080...
-* Connected to localhost (127.0.0.1) port 8080 (#0)
+* Connected to 127.0.0.1 (127.0.0.1) port 8080
 > GET /test-input?input=123 HTTP/1.1
-...
+> Host: 127.0.0.1:8080
+> User-Agent: curl/8.5.0
+> Accept: */*
+>
 < HTTP/1.1 200 OK
 < Content-Length: 14
 < Content-Type: application/json; charset=UTF-8
-< Date: Sun, 21 Mar 2024 16:19:01 GMT
-< 
-* Connection #0 to host localhost left intact
+< Date: Mon, 07 Dec 2026 21:12:00 GMT
+<
+{ [14 bytes data]
+* Connection #0 to host 127.0.0.1 left intact
 {"input": 123}
 ```
 
@@ -109,21 +117,27 @@ curl --verbose "http://localhost:8080/test-input?input=123"
 ##### Request
 
 ```shell
-curl --verbose "http://localhost:8080/test-input?input=abc"
+curl --verbose --silent --show-error "http://127.0.0.1:8080/test-input?input=abc"
 ```
 
 ##### Response
 
 ```text
 *   Trying 127.0.0.1:8080...
-* Connected to localhost (127.0.0.1) port 8080 (#0)
+* Connected to 127.0.0.1 (127.0.0.1) port 8080
 > GET /test-input?input=abc HTTP/1.1
-...
+> Host: 127.0.0.1:8080
+> User-Agent: curl/8.5.0
+> Accept: */*
+>
 < HTTP/1.1 400 Bad Request
 < Content-Length: 21
 < Content-Type: text/plain; charset=UTF-8
-< Date: Sun, 21 Mar 2024 16:19:01 GMT
-< 
-* Connection #0 to host localhost left intact
+< Date: Mon, 07 Dec 2026 21:12:00 GMT
+<
+{ [21 bytes data]
+* Connection #0 to host 127.0.0.1 left intact
 HTTP 400: Bad Request
 ```
+
+For a larger example with authentication and a database, see the [Toy Store App](https://www.soklet.com/docs/toystore-app).

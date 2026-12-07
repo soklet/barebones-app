@@ -40,17 +40,15 @@ public class App {
 		return Response.withStatusCode(200)
 				.headers(Map.of("Content-Type", List.of("application/json; charset=UTF-8")))
 				// A real application would not construct JSON in this manner
-				.body(String.format("{\"input\": %d}", input))
+				.body("{\"input\": " + input + "}")
 				.build();
 	}
 
 	public static void main(String[] args) throws Exception {
-		SokletConfig sokletConfig = SokletConfig.withHttpServer(
-				HttpServer.withPort(8080).host("127.0.0.1").build()
-		).build();
-
-		Soklet soklet = Soklet.run(sokletConfig);
-		System.out.println("Soklet Barebones App started on port 8080");
+		int port = args.length == 0 ? 8080 : Integer.parseInt(args[0]);
+		HttpServer server = HttpServer.withPort(port).host("127.0.0.1").build();
+		Soklet soklet = Soklet.run(SokletConfig.withHttpServer(server).build());
+		System.out.println("Soklet Barebones App started on port " + server.getBoundAddress().orElseThrow().getPort());
 		soklet.awaitShutdown();
 	}
 }
