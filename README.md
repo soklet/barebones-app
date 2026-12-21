@@ -7,7 +7,7 @@
 
 ## Soklet Barebones App
 
-This single-file [Soklet](https://www.soklet.com) example uses the bundled [soklet-4.1.0.jar](soklet-4.1.0.jar) and JDK 21 or later.
+This single-file [Soklet](https://www.soklet.com) example uses the bundled [soklet-4.2.0.jar](soklet-4.2.0.jar) and JDK 21 or later.
 
 ### Source Code
 
@@ -41,14 +41,22 @@ public class App {
 
 ### Building and Running
 
-From the root of this repository, compile and start the app:
+From the repository root, use the same JAR for compilation and startup.
+The commands below use the bundled JAR by default.
 
 ```shell
-javac -parameters -processor com.soklet.SokletProcessor -cp soklet-4.1.0.jar -d build src/com/soklet/barebones/App.java
-java -cp soklet-4.1.0.jar:build com.soklet.barebones.App
+SOKLET_JAR="${SOKLET_JAR:-soklet-4.2.0.jar}"
+javac -parameters -processor com.soklet.SokletProcessor -cp "$SOKLET_JAR" -d build src/com/soklet/barebones/App.java
+java -cp "${SOKLET_JAR}:build" com.soklet.barebones.App
 ```
 
-On Windows, use `java -cp "soklet-4.1.0.jar;build" com.soklet.barebones.App`.
+In PowerShell, change the first line to select a different JAR.
+
+```powershell
+$SokletJar = "soklet-4.2.0.jar"
+javac -parameters -processor com.soklet.SokletProcessor -cp $SokletJar -d build src/com/soklet/barebones/App.java
+java -cp "$SokletJar;build" com.soklet.barebones.App
+```
 
 The app listens on `127.0.0.1:8080` by default. You can pass a port as an argument. Press Ctrl+C to stop it.
 
